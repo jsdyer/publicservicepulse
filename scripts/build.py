@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from navigation import finish_navigation
 from search_metadata import add_search_metadata
+from refresh import SOURCE, verify_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -93,7 +94,13 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication", datasets=[{
+        "@type": "Dataset", "@id": SOURCE, "url": SOURCE,
+        "name": "2024 Public Service Employee Survey Results",
+        "description": "Subset 1 with labels, including question-level historical results.",
+        "creator": {"@type": "Organization", "name": "Treasury Board of Canada Secretariat"},
+        "license": "https://open.canada.ca/en/open-government-licence-canada",
+    }])
 
 
 def build(root=ROOT):
@@ -107,6 +114,7 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
+        verify_bundle(stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         common = read_common_pages(root)

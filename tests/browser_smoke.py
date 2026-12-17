@@ -1,16 +1,15 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise the actual publication in Chromium, including missing data and project subpaths."""
+import csv
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -18,75 +17,92 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def main():
+def exercise(browser, url):
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
+    errors = []
+    page = browser.new_page(viewport={"width": 1200, "height": 850})
+    page.set_default_timeout(5500)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/assets/tool-metrics.js", lambda r: r.fulfill(body="", content_type="text/javascript"))
+    page.goto(url)
+    page.locator("#result").wait_for()
+    assert page.locator(".number").all_inner_texts() == ["70%", "69%"]
+    assert "1 point above" in page.locator("#gap").inner_text()
+    assert "cra-arc" in page.locator("#spending").get_attribute("href")
+    assert page.locator("#a option").count() == 94
+    page.screenshot(path=str(screenshots / "desktop.png"))
+    page.locator("#share").click()
+    page.wait_for_function("document.querySelector('#status').textContent.length > 0")
+    page.locator("#swap").click()
+    assert page.locator("#spending").is_hidden()
+    assert "1 point below" in page.locator("#gap").inner_text()
+    page.locator('[data-id="Q58"]').click()
+    assert page.locator("#measure").inner_text() == "“No”"
+    page.reload()
+    page.locator("#result").wait_for()
+    assert "harassment" in page.locator("#question").inner_text()
+    page.locator("#all").click()
+    page.locator("#filter").fill('<img src=x onerror="alert(1)">')
+    assert page.locator("img").count() == 0
+    assert page.locator("#export").is_disabled()
+    page.locator("#filter").fill("Phoenix")
+    assert page.locator("#rows tr").count() > 0
+    page.locator("#filter").fill("")
+    page.locator("#sort").select_option("fall")
+    assert page.locator("#rows tr").first.locator("td").last.inner_text().startswith("-")
+    page.locator("#more").click()
+    assert page.locator("#rows tr").count() > 8
+    with page.expect_download() as download:
+        page.locator("#export").click()
+    with open(download.value.path(), encoding="utf-8-sig", newline="") as handle:
+        assert len(list(csv.DictReader(handle))) == 112 * 4
+    page.goto(url + "#q=Q72&a=25-0&b=00-0")
+    assert "Suppressed" in page.locator("#scores").inner_text()
+    assert "Unreported" in page.locator("#chart").inner_text()
+    assert "No 2024 comparison" in page.locator("#gap").inner_text()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(url)
+    page.reload()
+    page.locator("#result").wait_for()
+    page.evaluate("window.scrollTo(0,0)")
+    page.screenshot(path=str(screenshots / "mobile.png"))
+    page.locator("#groups").click()
+    page.locator("#filter").fill("Statistics Canada")
+    page.locator("#rows button").first.click()
+    assert page.locator("#a").input_value() == "08-0"
+    page.locator("#all").click()
+    page.locator("#filter").fill("Q93")
+    page.locator("#rows button").first.click()
+    page.select_option("#a", "95-110")
+    page.screenshot(path=str(screenshots / "mobile-long.png"), full_page=True)
+    for width in [390, 320, 620, 760, 1024]:
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    page.locator("#methodLink").click()
+    assert page.locator("#method").get_attribute("open") is not None
+    assert not errors, errors
+    page.route("**/survey-2024.json", lambda r: r.fulfill(status=500))
+    page.reload()
+    page.locator("#method[open]").wait_for()
+    assert "could not load" in page.locator("#loading").inner_text()
+    page.close()
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(ROOT / "dist", Path(tmp) / "publicservicepulse")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=tmp))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
-                assert not errors, errors
+                browser = p.chromium.launch(executable_path=os.environ.get("CHROME_BIN"))
+                exercise(browser, f"http://127.0.0.1:{server.server_port}/publicservicepulse/")
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
         finally:
             server.shutdown()
+            server.server_close()
+    print("Desktop and mobile comparisons passed")
 
 
 if __name__ == "__main__":

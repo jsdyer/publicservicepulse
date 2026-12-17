@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "publicservicepulse",
+  "title": "Public Service Pulse",
+  "description": "Compare how federal employees answered the Public Service Employee Survey across departments and years.",
+  "category": "explorers",
+  "tags": [
+    "Canada",
+    "public service",
+    "PSES",
+    "employee survey",
+    "federal departments",
+    "workplace",
+    "mental health",
+    "work-life balance"
+  ],
+  "icon": "chart-no-axes-combined",
+  "url": "/publicservicepulse/",
+  "source": "https://github.com/jsdyer/publicservicepulse",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Treasury Board’s 2024 Public Service Employee Survey includes earlier results back to 2019 for selected questions."
   }
 }

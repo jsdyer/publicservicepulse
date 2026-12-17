@@ -1,39 +1,88 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="orchid">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <title>Compare Canadian Public Service Employee Survey results by department · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
+    <div class="mast"><svg viewBox="0 0 60 60" aria-hidden="true"><use href="./mark.svg#logo"/></svg><h1>{{TITLE}}</h1></div>
     <p class="intro">{{DESCRIPTION}}</p>
     {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <noscript><p>Enable JavaScript to compare results. The official survey and downloads are linked below.</p></noscript>
+    <p id="loading" role="status">Opening the 2024 survey…</p>
+    <div id="app" hidden>
+      <div class="selectors">
+        <label for="a">Department or agency<select id="a"></select></label>
+        <button id="swap" aria-label="Swap organizations" title="Swap organizations">⇄</button>
+        <label for="b">Compare with<select id="b"></select></label>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
+      <nav id="topics" aria-label="Popular survey questions"><button id="all">All questions ↓</button></nav>
+      <section id="result" tabindex="-1" aria-labelledby="question">
+        <div class="headline">
+          <div class="eyebrow" id="category"></div>
+          <h2 id="question"></h2>
+          <p class="measure">Positive answers include <strong id="measure"></strong>.</p>
+          <div id="scores"></div>
+          <p id="gap" role="status"></p>
+        </div>
+        <div class="history">
+          <h3>Positive answers by survey year</h3>
+          <div id="chart"></div>
+          <p class="note" id="hint"></p>
+          <p class="note"><a href="https://open.canada.ca/data/en/dataset/7f625e97-9d02-4c12-a756-1ddebb50e69f">Treasury Board · 2024 results</a> · <a href="https://www.canada.ca/en/treasury-board-secretariat/services/innovation/public-service-employee-survey/2024-25/2024-25-public-service-employee-survey.html">Questionnaire and definitions</a></p>
+        </div>
+      </section>
+      <div class="actions">
+        <button id="share">Copy comparison link</button>
+        <button id="reset">Reset</button>
+        <a href="#method" id="methodLink">How to read these numbers</a>
+        <span id="status" role="status"></span>
+        <input id="manual" readonly aria-label="Select and copy comparison URL" hidden>
+      </div>
+      <section id="explore" aria-label="Explore all survey results">
+        <div class="listHead"><h2>Explore the survey</h2><div class="tabs"><button id="questions" aria-pressed="true">Questions</button><button id="groups" aria-pressed="false">Organizations</button></div></div>
+        <p id="scope"></p>
+        <div class="filters">
+          <label for="filter">Find a result<input id="filter" type="search" maxlength="160"></label>
+          <label for="sort">Sort by<select id="sort">
+            <option value="normal">Survey order</option>
+            <option value="fall">Largest drop</option>
+            <option value="change">Largest increase</option>
+            <option value="score">Highest 2024 percentage</option>
+          </select></label>
+        </div>
+        <p id="summary" role="status"></p>
+        <table>
+          <thead><tr><th id="subject" scope="col">Question</th><th scope="col">2022–23</th><th scope="col">2024</th><th scope="col">Change</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="note">Change uses percentage points. A dash means there’s no published percentage to compare. Select a row to check the answer choices and counts.</p>
+        <div class="actions"><button id="more">Show more</button><button id="export">Download matches as CSV</button></div>
+      </section>
+      <div class="next">
+        <h2>Follow the numbers</h2>
+        <a id="spending" hidden></a>
+        <a href="https://coolcode.ca/datadrawer/?stream=1&amp;group=federalworkforce">See the federal workforce by province in Data Drawer</a>
+      </div>
+    </div>
+    <details id="method">
+      <summary>Survey coverage, sources and privacy</summary>
+      <p>These are employee responses to the 2024 Public Service Employee Survey and its historical comparisons. This edition includes 93 reporting groups, including a combined group for micro-organizations, and a separate public service total. That total includes the departments you compare.</p>
+      <p>Each bar uses Treasury Board’s published positive percentage. Depending on the question, “No” or “Not at all” can be a positive answer. Published answer counts are rounded and may include answers excluded from the percentage. Some questions only apply to certain employees.</p>
+      <p>The 2024 release matches earlier questions even when their numbers changed. A missing match, a blank, an unpublished score or a suppressed value never counts as zero. Changes use rounded percentages. Differences in the people who answered, wording or department structure can affect comparisons. Small gaps may be due to rounding.</p>
+      <p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Adapted independently from the Treasury Board of Canada Secretariat’s <a href="https://open.canada.ca/data/en/dataset/7f625e97-9d02-4c12-a756-1ddebb50e69f">2024 survey results, labelled Subset 1 and supporting workbook</a>. Captured December 17, 2026. <a href="https://www.canada.ca/en/treasury-board-secretariat/services/innovation/public-service-employee-survey/2024-25/2024-25-public-service-employee-survey.html">Read the questionnaire and definitions</a> or <a href="https://www.canada.ca/en/treasury-board-secretariat/services/innovation/public-service-employee-survey/2024-25/2024-25-public-service-employee-survey-question-number-concordance.html">match older question numbers</a>.</p>
+      <p>Search runs in this tab. Your comparison appears after the # in the link. Opening an Expense Receipt link passes a public department code to that tool. Downloads contain all matching rows across four waves, even when only the first page is visible.</p>
+    </details>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
   </main>
   <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
 </body>
