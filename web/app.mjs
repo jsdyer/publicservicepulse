@@ -1,4 +1,4 @@
-import { answers, baseline, describe, difference, percent, points, readState, reason, records, scoreText, summary, toCsv, wave } from './model.mjs'
+import { answers, baseline, describe, difference, percent, points, readState, reason, records, scoreText, summary, surveyPulse, toCsv, wave } from './model.mjs'
 
 const $ = id => document.getElementById(id)
 const el = (tag, text, css) => {
@@ -15,6 +15,8 @@ const load = async path => {
 const fmt = n => n.toLocaleString('en-CA')
 let data, config, state, matches, limit
 let view = 'questions'
+let pulse
+const trendNote = $('listNote').textContent
 const name = id => describe(data, id)
 const href = () => location.origin + location.pathname + '#' + new URLSearchParams(state)
 
@@ -63,10 +65,39 @@ function historyRow(i) {
   return year
 }
 
+function showPulse() {
+  const { a, b, q } = state
+  if (pulse?.a !== a || pulse?.b !== b) {
+    pulse = { a, b, ...surveyPulse(data, state) }
+    const { rows, bound } = pulse
+    $('dial').max = rows.length - 1
+    $('top').textContent = '+' + bound
+    $('bottom').textContent = '−' + bound
+    $('pulseBars').replaceChildren(...rows.map(({gap}) => {
+      const slot = el('span', '')
+      if (gap !== null) {
+        const bar = el('i', '', gap > 0 ? 'above' : gap < 0 ? 'below' : 'tie')
+        if (gap !== 0) bar.style.height = Math.abs(gap) * 50 / bound + '%'
+        slot.append(bar)
+      }
+      return slot
+    }))
+  }
+  const index = pulse.rows.findIndex(r => r.id === q)
+  const { title, gap } = pulse.rows[index]
+  const value = gap === null ? 'No pair' : points(gap)
+  $('dial').value = index
+  $('dial').setAttribute('aria-valuetext', q + '. ' + title + ' ' + (gap === null ? 'No comparison' : value))
+  $('pulseBars').querySelector('.chosen')?.classList.remove('chosen')
+  $('pulseBars').children[index].classList.add('chosen')
+  $('readout').replaceChildren(el('strong', q), el('span', value))
+}
+
 function render() {
   const { a, b, q } = state
   $('a').value = a
   $('b').value = b
+  showPulse()
   $('status').textContent = ''
   $('manual').hidden = true
   const item = data.questions[q]
@@ -112,8 +143,18 @@ function changeOrg(side, id) {
 
 function list(append = false) {
   const byQ = view === 'questions'
-  const { a, q } = state
-  $('scope').textContent = byQ ? 'Positive answers at ' + name(a) + '. Choose a question to compare it above.'
+  const { a, b, q } = state
+  const paired = $('sort').value === 'distance'
+  $('first').textContent = paired ? (byQ ? 'A' : 'Group') : '2022–23'
+  $('second').textContent = paired ? 'B' : '2024'
+  $('delta').textContent = paired ? 'Gap' : 'Change'
+  $('listNote').textContent = paired
+    ? 'Gaps are differences in percentage points. A dash means a percentage is unavailable. Select a row to see the question and answer counts.'
+    : trendNote
+  $('scope').textContent = paired
+    ? '2024 positive answers · ' + (byQ ? 'A = ' + name(a) : q + ' · ' + data.questions[q].text) +
+      ' · B = ' + name(b) + '. Gap = ' + (byQ ? 'A' : 'group') + ' minus B, sorted by size in either direction.'
+    : byQ ? 'Positive answers at ' + name(a) + '. Choose a question to compare it above.'
     : 'Positive answers to ' + q + '. ' + data.questions[q].text + ' Select an organization to compare it above.'
   $('questions').setAttribute('aria-pressed', String(byQ))
   $('groups').setAttribute('aria-pressed', String(!byQ))
@@ -128,6 +169,8 @@ function list(append = false) {
   $('rows').replaceChildren(...visible.map(r => {
     const tr = el('tr', '')
     const th = el('th', '')
+    tr.setAttribute('role', 'row')
+    th.setAttribute('role', 'rowheader')
     th.scope = 'row'
     const button = el('button', r.title)
     if (byQ) button.prepend(el('span', r.id + '  ', 'id'))
@@ -135,12 +178,17 @@ function list(append = false) {
     button.onclick = () => select(byQ ? {...state, q: r.id} : changeOrg('a', r.id), true)
     th.append(button)
     tr.append(th)
-    for (const cell of [r.previous, r.latest]) {
+    for (const cell of paired ? [r.latest, r.comparison] : [r.previous, r.latest]) {
       const td = el('td', Array.isArray(cell) ? scoreText(cell) : '—')
       if (!Array.isArray(cell)) td.append(el('span', reason(cell), 'reader'))
       tr.append(td)
     }
-    tr.append(el('td', points(r.change)))
+    tr.append(el('td', points(paired ? r.gap : r.change)))
+    for (const [index, id] of ['first', 'second', 'delta'].entries()) {
+      const td = tr.cells[index + 1]
+      td.setAttribute('role', 'cell')
+      td.dataset.label = $(id).textContent
+    }
     return tr
   }))
   $('more').hidden = matches.length <= limit
@@ -148,10 +196,10 @@ function list(append = false) {
   if (append && $('more').hidden) $('export').focus()
 }
 
-function browse(mode) {
+function browse(mode, sort = 'normal') {
   view = mode
   $('filter').value = ''
-  $('sort').value = 'normal'
+  $('sort').value = sort
   list()
   $('filter').focus({preventScroll: true})
   $('explore').scrollIntoView()
@@ -166,6 +214,20 @@ async function start() {
     for (const id of [baseline, ...ordered]) $(side).add(new Option(name(id), id))
     $(side).onchange = () => select(changeOrg(side, $(side).value))
   }
+  const jump = i => {
+    const rows = pulse.rows
+    const q = rows[(i + rows.length) % rows.length].id
+    if (q !== state.q) select({...state, q})
+  }
+  $('prev').onclick = () => jump($('dial').valueAsNumber - 1)
+  $('next').onclick = () => jump($('dial').valueAsNumber + 1)
+  // A long drag can exceed a browser's rate limit on history.replaceState.
+  $('dial').oninput = () => {
+    state = {...state, q: pulse.rows[$('dial').valueAsNumber].id}
+    render()
+  }
+  $('dial').onchange = () => history.replaceState(null, '', href())
+  $('differences').onclick = () => browse('questions', 'distance')
   $('swap').onclick = () => select({...state, a:state.b, b:state.a})
   for (const [id, text] of Object.entries(config.topics)) {
     const button = el('button', text)

@@ -32,6 +32,17 @@ def exercise(browser, url):
     assert "cra-arc" in page.locator("#spending").get_attribute("href")
     assert page.locator("#a option").count() == 94
     page.screenshot(path=str(screenshots / "desktop.png"))
+    assert page.locator("#pulseBars span").count() == 112
+    page.locator("#dial").press("ArrowRight")
+    assert "q=Q08" in page.url
+    page.locator("#prev").click()
+    assert "q=Q07" in page.url
+    page.locator("#differences").click()
+    first = page.locator("#rows tr").first
+    assert first.locator("td").all_inner_texts() == ["70%", "55%", "+15 points"]
+    first.locator("button").click()
+    assert page.locator("#measure").inner_text() == "“Not at all”"
+    page.locator("#reset").click()
     page.locator("#share").click()
     page.wait_for_function("document.querySelector('#status').textContent.length > 0")
     page.locator("#swap").click()
@@ -59,6 +70,8 @@ def exercise(browser, url):
         assert len(list(csv.DictReader(handle))) == 112 * 4
     page.goto(url + "#q=Q72&a=25-0&b=00-0")
     assert "Suppressed" in page.locator("#scores").inner_text()
+    assert "No pair" in page.locator("#readout").inner_text()
+    assert page.locator("#pulseBars .chosen i").count() == 0
     assert "Unreported" in page.locator("#chart").inner_text()
     assert "No 2024 comparison" in page.locator("#gap").inner_text()
     page.set_viewport_size({"width": 390, "height": 844})

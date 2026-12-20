@@ -14,17 +14,51 @@
   <a class="skip" href="#main">Skip to content</a>
   <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions</a></header>
   <main id="main">
-    <div class="mast"><svg viewBox="0 0 60 60" aria-hidden="true"><use href="./mark.svg#logo"/></svg><h1>{{TITLE}}</h1></div>
+    <div class="mast">
+      <h1>{{TITLE}}</h1>
+      <svg class="voices" viewBox="0 0 262 70" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M3 35v1m9-5v9m9-16v23m9-30v37m9-26v15m9-10v5m9-18v31m9-40v49m9-33v18m9-24v29m9-18v7m9-5v3"/>
+          <path d="M171 35v1m9-8v15m9-22v29m9-40v51m9-40v29m9-18v7m9-18v29m9-35v41m9-30v19m9-16v13m9-8v3"/>
+        </g>
+        <path fill="#5c39ae" d="M100 15q0-12 12-12h37q12 0 12 12v16q0 12-12 12h-21l-15 11V43h-1q-12 0-12-12Z"/>
+        <path stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M110 23h9l4-10 6 19 4-9h9"/>
+        <path fill="#ceff8d" stroke="#2b2150" stroke-width="2" d="M139 37q0-9 9-9h26q9 0 9 9v11q0 9-9 9h-1v10l-12-10h-13q-9 0-9-9Z"/>
+        <path d="M152 43h.1m9 0h.1m9 0h.1" stroke="#2b2150" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
     <p class="intro">{{DESCRIPTION}}</p>
     {{COMMITMENTS}}
     <noscript><p>Enable JavaScript to compare results. The official survey and downloads are linked below.</p></noscript>
     <p id="loading" role="status">Opening the 2024 survey…</p>
     <div id="app" hidden>
-      <div class="selectors">
-        <label for="a">Department or agency<select id="a"></select></label>
-        <button id="swap" aria-label="Swap organizations" title="Swap organizations">⇄</button>
-        <label for="b">Compare with<select id="b"></select></label>
-      </div>
+      <section class="console" aria-label="Choose groups and compare the 2024 results">
+        <div class="selectors">
+          <label for="a" class="a"><span class="badge">A</span> Department or agency<select id="a"></select></label>
+          <button id="swap" aria-label="Swap organizations" title="Swap organizations">⇄</button>
+          <label for="b" class="b"><span class="badge">B</span> Compare with<select id="b"></select></label>
+        </div>
+        <div class="pulse">
+          <div class="pulse-title">
+            <label for="dial">2024 gaps by question</label>
+            <p id="scale">A − B in percentage points</p>
+            <p class="instruction">Select a bar to compare</p>
+          </div>
+          <div class="scale">
+            <div class="bounds" aria-hidden="true"><span id="top"></span><span>0</span><span id="bottom"></span></div>
+            <div class="plot">
+              <div id="pulseBars" aria-hidden="true"></div>
+              <input type="range" id="dial" min="0" step="1" aria-describedby="scale" title="Select a bar or use the arrow keys to change questions">
+            </div>
+          </div>
+          <div class="stepper">
+            <button id="prev" aria-label="Previous survey question">‹</button>
+            <span id="readout"></span>
+            <button id="next" aria-label="Next survey question">›</button>
+          </div>
+          <button id="differences">Largest gaps ↓</button>
+        </div>
+      </section>
       <nav id="topics" aria-label="Popular survey questions"><button id="all">All questions ↓</button></nav>
       <section id="result" tabindex="-1" aria-labelledby="question">
         <div class="headline">
@@ -58,14 +92,15 @@
             <option value="fall">Largest drop</option>
             <option value="change">Largest increase</option>
             <option value="score">Highest 2024 percentage</option>
+            <option value="distance">Largest 2024 gaps</option>
           </select></label>
         </div>
         <p id="summary" role="status"></p>
-        <table>
-          <thead><tr><th id="subject" scope="col">Question</th><th scope="col">2022–23</th><th scope="col">2024</th><th scope="col">Change</th></tr></thead>
-          <tbody id="rows"></tbody>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><th id="subject" role="columnheader" scope="col">Question</th><th id="first" role="columnheader" scope="col">2022–23</th><th id="second" role="columnheader" scope="col">2024</th><th id="delta" role="columnheader" scope="col">Change</th></tr></thead>
+          <tbody id="rows" role="rowgroup"></tbody>
         </table>
-        <p class="note">Change uses percentage points. A dash means there’s no published percentage to compare. Select a row to check the answer choices and counts.</p>
+        <p class="note" id="listNote">Change uses percentage points. A dash means there’s no published percentage to compare. Select a row to check the answer choices and counts.</p>
         <div class="actions"><button id="more">Show more</button><button id="export">Download matches as CSV</button></div>
       </section>
       <div class="next">
@@ -78,6 +113,7 @@
       <summary>Survey coverage, sources and privacy</summary>
       <p>These are employee responses to the 2024 Public Service Employee Survey and its historical comparisons. This edition includes 93 reporting groups, including a combined group for micro-organizations, and a separate public service total. That total includes the departments you compare.</p>
       <p>Each bar uses Treasury Board’s published positive percentage. Depending on the question, “No” or “Not at all” can be a positive answer. Published answer counts are rounded and may include answers excluded from the percentage. Some questions only apply to certain employees.</p>
+      <p>The 2024 gap chart follows survey order. Bars above zero show a higher positive percentage for A, and bars below zero show a higher one for B. A dot means a tie. A blank means at least one result is missing. Select a bar or use the arrow keys to move between questions. “Largest gaps” sorts by the size of the difference in either direction.</p>
       <p>The 2024 release matches earlier questions even when their numbers changed. A missing match, a blank, an unpublished score or a suppressed value never counts as zero. Changes use rounded percentages. Differences in the people who answered, wording or department structure can affect comparisons. Small gaps may be due to rounding.</p>
       <p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Adapted independently from the Treasury Board of Canada Secretariat’s <a href="https://open.canada.ca/data/en/dataset/7f625e97-9d02-4c12-a756-1ddebb50e69f">2024 survey results, labelled Subset 1 and supporting workbook</a>. Captured December 17, 2026. <a href="https://www.canada.ca/en/treasury-board-secretariat/services/innovation/public-service-employee-survey/2024-25/2024-25-public-service-employee-survey.html">Read the questionnaire and definitions</a> or <a href="https://www.canada.ca/en/treasury-board-secretariat/services/innovation/public-service-employee-survey/2024-25/2024-25-public-service-employee-survey-question-number-concordance.html">match older question numbers</a>.</p>
       <p>Search runs in this tab. Your comparison appears after the # in the link. Opening an Expense Receipt link passes a public department code to that tool. Downloads contain all matching rows across four waves, even when only the first page is visible.</p>

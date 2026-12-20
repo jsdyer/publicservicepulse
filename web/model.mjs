@@ -43,10 +43,17 @@ export function records(data, { q, a, b }, view, term, sort) {
     const gap = difference(percent(latest), percent(comparison))
     rows.push({ id, title, dept, question, latest, previous, change, comparison, gap })
   }
-  const metric = row => sort === 'change' ? row.change : sort === 'fall' ? (row.change === null ? null : -row.change)
+  const metric = row => sort === 'distance' ? (row.gap === null ? null : Math.abs(row.gap))
+    : sort === 'change' ? row.change : sort === 'fall' ? (row.change === null ? null : -row.change)
     : sort === 'score' ? percent(row.latest) : sort === 'gap' ? row.gap : 0
   return rows.sort((left, right) => (metric(right) ?? -Infinity) - (metric(left) ?? -Infinity)
     || (byQuestion ? left.id.localeCompare(right.id) : left.title.localeCompare(right.title, 'en-CA')))
+}
+
+export function surveyPulse(data, state) {
+  const rows = records(data, state, 'questions', '', 'normal')
+  const peak = rows.reduce((largest, r) => Math.max(largest, Math.abs(r.gap ?? 0)), 0)
+  return { rows, bound: Math.max(5, Math.ceil(peak / 5) * 5) }
 }
 
 export function toCsv(data, rows, b) {

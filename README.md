@@ -10,6 +10,8 @@ Compare work-life support at the Canada Revenue Agency with the public service o
 
 Try [work-life support](https://coolcode.ca/publicservicepulse/#q=Q07&a=01-0&b=00-0) or [work-related stress](https://coolcode.ca/publicservicepulse/#q=Q74&a=01-0&b=00-0). Choose any two organizations. Selecting the other side of the pair swaps them. The letter on each score identifies the corresponding bar. The large percentages are for 2024. The change under each compares 2024 with 2022–23. The gap compares the two organizations in 2024. These differences are in percentage points and use the displayed rounded percentages.
 
+The pulse chart shows each question’s 2024 difference in positive percentages (A minus B) in survey order. A dot marks a tie. A blank means one or both groups lack a score. Select a bar, press the arrow keys on the chart or use the previous and next buttons to change the question. **Largest gaps** opens the comparison table ordered by absolute gap. Keep the signs to see which side was higher. Select another sort to return to changes over time.
+
 Choose **All questions** to search the survey, or **Organizations** for a single question across the public service. Sort the table to find large changes. Choose a result to reopen it above. CSV export includes all matching records, four waves per record, status fields, current wording, wave-specific question numbers when matched, answer counts and the source. Copy comparison link shares the question and organizations only.
 
 ## Provenance and interpretation

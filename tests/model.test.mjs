@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { answers, difference, points, percent, readState, reason, records, summary, toCsv } from '../web/model.mjs'
+import { answers, difference, points, percent, readState, reason, records, summary, surveyPulse, toCsv } from '../web/model.mjs'
 
 const read = path => JSON.parse(readFileSync(new URL('../web/' + path, import.meta.url)))
 const config = read('config.json')
@@ -55,4 +55,25 @@ test('sort keeps missing data last, search accepts all questions, export covers 
   assert.equal(csv.trim().split('\r\n').length, 5)
   assert(csv.includes('"70","30690","Published","Public service overall","69","186390","Published","1"'))
   assert.equal(records(data, state, 'questions', ' Q93 ', 'normal')[0].id, 'Q93')
+})
+
+test('the pulse follows survey order and preserves suppression, ties and signed differences', () => {
+  const { rows, bound } = surveyPulse(data, state)
+  assert.equal(bound, 15)
+  assert.deepEqual(rows.map(r => r.id), Object.keys(data.questions))
+  assert.equal(rows.find(r => r.id === 'Q73e').gap, 15)
+  assert.equal(rows.find(r => r.id === 'Q73v').gap, -13)
+  assert.equal(rows.find(r => r.id === 'Q12').gap, 0)
+  const { rows: reversed } = surveyPulse(data, { ...state, a: state.b, b: state.a })
+  assert.equal(reversed.find(r => r.id === 'Q73v').gap, 13)
+  assert.equal(surveyPulse(data, { ...state, a: '25-0' }).rows.find(r => r.id === 'Q72').gap, null)
+  assert.equal(surveyPulse(data, { ...state, a: '24-0' }).rows.find(r => r.id === 'Q72').gap, -11)
+})
+
+test('largest gaps compares magnitudes in both directions and sorts absent pairs below ties', () => {
+  const sorted = records(data, state, 'questions', '', 'distance')
+  assert.deepEqual(sorted.slice(0, 4).map(r => r.gap), [15, 15, 14, -13])
+  const withMissing = records(data, {...state, a:'25-0'}, 'questions', '', 'distance')
+  assert.equal(withMissing.at(-1).gap, null)
+  assert.equal(withMissing.at(-2).gap, 0)
 })
