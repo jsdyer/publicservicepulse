@@ -77,3 +77,15 @@ test('largest gaps compares magnitudes in both directions and sorts absent pairs
   assert.equal(withMissing.at(-1).gap, null)
   assert.equal(withMissing.at(-2).gap, 0)
 })
+
+import {selectRows,changes} from '../web/workforce-model.mjs';
+test('Workforce rows preserve multiple phases and suppressions',()=>{
+ const a={org:'Dept',phase:'Phase 1',values:[40,1,2,3,4,'Suppressed',6],row:1};
+ const b={...a,phase:'Phase 2',values:['See above',2,3,4,5,6,7],row:2};
+ const d={records:[a,b]};
+ assert.deepEqual(selectRows(d,'Dept','','employees','letters'),[b,a]);
+ assert.deepEqual(selectRows(d,'Dept','Phase 2','executives','row'),[b]);
+ const newer={...a,values:[40,1,2,3,4,5,6]};
+ assert.equal(changes({records:[newer]},d).length,2);
+ assert.match(changes({records:[newer]},d)[0],/Suppressed → 5/);
+});

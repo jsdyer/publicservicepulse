@@ -13,6 +13,7 @@ from search_metadata import add_search_metadata
 from refresh import SOURCE, verify_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKFORCE = "https://www.canada.ca/en/government/publicservice/workforce/workforce-adjustment/workforce-reductions-federal-public-service.html"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -73,7 +74,7 @@ def is_coolcode(tool):
             and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}")
 
 
-def render_page(page, tool, asset_prefix):
+def render_page(page, tool, asset_prefix, workforce=False):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -94,6 +95,14 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
+    if workforce:
+        return add_search_metadata(page, dict(tool, url=tool["url"]+"workforce.html"), category="EducationalApplication", datasets=[{
+            "@type":"Dataset", "@id": WORKFORCE, "url": WORKFORCE,
+            "name":"Workforce reductions in the federal public service",
+            "description":"Comprehensive Expenditure Review reductions and adjustment processes in the core public administration.",
+            "creator":{"@type":"Organization","name":"Treasury Board of Canada Secretariat"},
+            "license":"https://open.canada.ca/en/open-government-licence-canada",
+        }])
     return add_search_metadata(page, tool, category="EducationalApplication", datasets=[{
         "@type": "Dataset", "@id": SOURCE, "url": SOURCE,
         "name": "2024 Public Service Employee Survey Results",
@@ -124,6 +133,9 @@ def build(root=ROOT):
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
         index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        workforce_page = stage / "workforce.html"
+        if workforce_page.exists():
+            workforce_page.write_text(render_page(workforce_page.read_text(), tool, "./", workforce=True), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():

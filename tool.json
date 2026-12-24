@@ -1,7 +1,7 @@
 {
   "id": "publicservicepulse",
   "title": "Public Service Pulse",
-  "description": "Compare how federal employees answered the Public Service Employee Survey across departments and years.",
+  "description": "Compare federal employee survey answers across departments and years. Follow workforce reductions and notification letters separately.",
   "category": "explorers",
   "tags": [
     "Canada",
@@ -11,7 +11,13 @@
     "federal departments",
     "workplace",
     "mental health",
-    "work-life balance"
+    "work-life balance",
+    "job cuts",
+    "workforce adjustment",
+    "WFA",
+    "public service layoffs",
+    "Treasury Board",
+    "career transition"
   ],
   "icon": "chart-no-axes-combined",
   "url": "/publicservicepulse/",
@@ -20,6 +26,6 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Treasury Board’s 2024 Public Service Employee Survey includes earlier results back to 2019 for selected questions."
+    "detail": "Treasury Board publishes the 2024 Public Service Employee Survey with earlier results and separate workforce reduction tables."
   }
 }

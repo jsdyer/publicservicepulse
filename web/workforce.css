@@ -1,0 +1,40 @@
+body{max-width:1150px}
+#status{margin-top:16px;color:var(--soft);font-size:.93rem}
+#totals,#outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
+#totals h3{color:#e3d9ff}
+#totals strong{display:block;color:var(--lime);font-size:clamp(2.4rem,5vw,3.5rem);line-height:1.2;letter-spacing:-.05em}
+#totals span{display:block;font-size:.9rem}
+#totalNote{font-size:.92rem;margin-bottom:12px;color:#ebe5ff}
+.explore{background:white;border:1px solid var(--line);padding:clamp(14px,2.5vw,24px);border-radius:18px;margin:16px 0}
+.explore>p{margin-top:12px}
+.filters{display:grid;grid-template-columns:2fr 1.35fr 1fr 1.2fr;gap:10px}
+#shortcuts{display:flex;gap:7px;flex-wrap:wrap}
+#shortcuts button{border-radius:20px;min-height:38px;padding:7px 12px}
+#records article{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+#records article h3{line-height:1.35;color:var(--deep)}
+#records article p{font-size:.84rem;color:var(--soft)}
+#records article details{grid-column:1/-1;font-size:.88rem;margin:0;padding:4px 8px}
+#records .figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.figures strong{font-size:1.3rem;display:block;color:var(--ink)}
+.figures i{display:block;background:var(--violet);height:7px;border-radius:4px;margin-top:7px}
+.figures .missing{font-size:.92rem;line-height:1.3;color:var(--soft)}
+#outcomes article{background:var(--paper);border-radius:14px;padding:17px}
+#outcomes h3{margin-bottom:8px;line-height:1.2;color:var(--deep)}
+#outcomes p{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:.93rem}
+.listHead label{max-width:300px;flex-basis:240px}
+#edits p{font-size:.9rem;padding-block:7px;border-bottom:1px solid var(--line)}
+@media(max-width:860px){
+ .filters{grid-template-columns:1fr 1fr}
+ #records article{grid-template-columns:minmax(0,1fr)}
+ #outcomes{grid-template-columns:1fr}
+}
+@media(max-width:660px){
+ #totals{grid-template-columns:1fr;gap:15px}
+ #totals strong{font-size:2rem}
+ .filters label:first-child,.filters label:nth-child(2){grid-column:1/-1}
+ #records .figures{gap:6px}
+ .figures strong{font-size:1.13rem}
+ .actions button{font-size:.82rem;padding:8px}
+ .pulse-modes{font-size:.86rem;gap:10px}
+ .console{padding:15px}
+}

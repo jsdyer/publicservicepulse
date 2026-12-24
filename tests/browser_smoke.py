@@ -95,6 +95,24 @@ def exercise(browser, url):
     page.locator("#methodLink").click()
     assert page.locator("#method").get_attribute("open") is not None
     assert not errors, errors
+    page.locator('a[href="./workforce.html"]').click()
+    page.locator('#totals strong').first.wait_for()
+    assert len(page.locator('#totals strong').all())==3
+    page.select_option('#department','Transport Canada')
+    assert page.locator('#records article').count()>=2
+    page.select_option('#group','executives')
+    page.reload()
+    page.locator('#records article').first.wait_for()
+    assert page.input_value('#group')=='executives'
+    with page.expect_download() as result:
+        page.click('#csv')
+    assert 'Transport Canada' in result.value.path().read_text()
+    for width in [1200,390,320]:
+        page.set_viewport_size({"width":width,"height":950})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+        page.screenshot(path=str(screenshots / f"workforce-{width}.png"))
+    assert not errors,errors
+    page.goto(url)
     page.route("**/survey-2024.json", lambda r: r.fulfill(status=500))
     page.reload()
     page.locator("#method[open]").wait_for()

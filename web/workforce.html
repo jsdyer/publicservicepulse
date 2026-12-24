@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-CA" data-theme="orchid"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<title>Federal workforce reductions and notification letters by department · Public Service Pulse</title>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./workforce.css">
+<script type="module" src="./workforce.mjs"></script>{{VISIT_COUNTER}}
+</head><body data-tool-id="{{TOOL_ID}}">
+<a class="skip" href="#main">Skip to content</a>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./">{{TITLE}}</a></header>
+<main id="main">
+<h1 class="mast">Workforce reductions</h1>
+<p class="intro">How many federal positions are targeted, and how many letters have been sent?</p>
+{{COMMITMENTS}}
+<nav class="pulse-modes" aria-label="Public Service Pulse views"><a href="./">← Employee survey</a><strong>Workforce reductions</strong></nav>
+<p id="status" role="status">Opening Treasury Board figures…</p>
+<noscript>Enable JavaScript to explore the table or open the source below.</noscript>
+<div id="app" hidden>
+<section class="console">
+<p>Core public administration · Comprehensive Expenditure Review</p>
+<div id="totals"></div>
+<p id="totalNote"></p>
+</section>
+<section class="explore">
+<div class="listHead"><h2>Find a department</h2><div class="actions"><button id="share">Copy view link</button><button id="csv">Download rows ↓</button></div></div>
+<div class="filters">
+<label>Department or agency<select id="department"></select></label>
+<label>Notification phase<select id="phase"></select></label>
+<label>Group<select id="group"><option value="employees">Employees</option><option value="executives">Executives</option></select></label>
+<label>Sort by<select id="sort"><option value="row">Source order</option><option value="cuts">Targeted positions</option><option value="formal">Formal process</option><option value="letters">Letters</option></select></label>
+</div>
+<div id="shortcuts"></div>
+<p class="note" id="match"></p>
+<div class="roll" id="records"></div>
+<p class="note">One organization can appear in several phases. A repeated baseline refers to an earlier row. “Pending” means unconfirmed. “Other measures” refers to reductions outside career transition. Suppressed values stay hidden.</p>
+</section>
+<section class="explore">
+<h2>What happened after notification?</h2><p class="note" id="outcomeDate"></p>
+<div id="outcomes"></div>
+<p id="options"></p>
+<p class="note">Accepted offers and selected options describe progress through adjustment. A person can appear at several stages. These figures do not establish completed departures. Organizations report at different times. The tables exclude outcomes outside these processes, such as early retirement incentives.</p>
+</section>
+</div>
+<section class="explore"><div class="listHead"><h2>Saved editions</h2>
+<label>Collection time<select id="edition"></select></label></div>
+<p id="updates"></p><div id="edits"></div>
+<p class="note">Last checked <span id="checked"></span> UTC · <a id="raw">Selected edition JSON</a> · <a href="./workforce/status.json">Archive index</a></p>
+</section>
+<section class="explore"><h2>Scope and sources</h2>
+<p><a href="https://www.canada.ca/en/government/publicservice/workforce/workforce-adjustment/workforce-reductions-federal-public-service.html">Treasury Board’s workforce reduction tables</a> cover the core public administration. Organizations appear as they notify staff. Some small organizations and sensitive figures are withheld. The overall totals are taken directly from the source. The workforce adjustment process applies to indeterminate employees, while the population baseline covers multiple employment tenures.</p>
+<p>The formal process column counts filled positions subject to workforce adjustment for employees or career transition for executives. A letter means an employee’s position may be affected or an executive’s position may be at risk. Neither is a count of job losses. Planned reductions may include attrition and vacancies. No link to individual survey responses is made.</p>
+<p>Selections stay in your browser and appear in the copied URL. Source links visit the publisher. Data adapted under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a> without endorsement.</p>
+</section>
+</main><footer><a href="{{SOURCE_URL}}">Source code</a>{{ISSUE_LINK}}</footer></body></html>
